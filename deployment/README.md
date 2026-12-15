@@ -1,51 +1,16 @@
-# PocketBuddy AWS Deployment Guide
+# PocketBuddy deployment
 
-## Architecture
+## Current deployment plan
 
-```
-┌─────────────────┐     ┌──────────────────────────────┐
-│   CloudFront    │     │     EC2 t3.micro             │
-│  (CDN + HTTPS)  │     │  ┌─────────────────────┐    │
-│                 │     │  │ Nginx (port 80/443)  │    │
-│  React build    │     │  │   ↓ reverse proxy    │    │
-│  from S3 bucket │     │  │ Uvicorn (port 8000)  │    │
-│                 │     │  │   ↓                   │    │
-└─────────────────┘     │  │ FastAPI server.py     │    │
-                        │  └─────────────────────┘    │
-                        └──────────────────────────────┘
-                                      ↓
-                        ┌──────────────────────────────┐
-                        │   MongoDB Atlas M0 (free)    │
-                        │   (already configured)       │
-                        └──────────────────────────────┘
-```
+Use [TEAMMATE_DEPLOYMENT_PLAN.md](TEAMMATE_DEPLOYMENT_PLAN.md) as the canonical plan for a fresh AWS deployment and architecture refactor. It is based on the code in this repository and calls out migration risks, service choices, ownership, and cost controls.
 
-## Cost: $0/month (AWS Free Tier)
+## Legacy deployment files
 
-| Service | Free Tier |
-|---------|-----------|
-| EC2 t3.micro | 750 hrs/mo (12 months) |
-| S3 | 5 GB storage, 20K GET |
-| CloudFront | 1 TB transfer, 10M requests |
-| MongoDB Atlas M0 | Free forever |
+The remaining files in this directory describe the original EC2/S3 deployment and are historical references, not safe instructions for a fresh deployment:
 
-## Prerequisites
+- `STEP_BY_STEP.md` and `WORKFLOW.md` contain old public IPs, old Windows paths, and outdated operational assumptions.
+- `ec2-setup.sh` contains placeholder GitHub and secret values, and installs development dependencies with the backend requirements.
+- `deploy-frontend.ps1` publishes a public S3 website and uses a placeholder HTTP API URL. It does not create a secure CloudFront origin setup.
+- `nginx.conf` only proxies requests to FastAPI; it does not serve the React build.
 
-- AWS account (free tier eligible)
-- AWS CLI installed (`winget install Amazon.AWSCLI`)
-- Your existing MongoDB Atlas URL works from anywhere (no IP whitelist issues)
-
-## Deployment Steps
-
-See the step-by-step scripts in this folder:
-1. `deploy-frontend.sh` — Build React app + upload to S3 + create CloudFront
-2. `ec2-setup.sh` — Script to run ON the EC2 instance after SSH
-3. `nginx.conf` — Nginx reverse proxy config for the backend
-4. `pocketbuddy.service` — Systemd service file for auto-restart
-
-## Quick Reference
-
-After deployment:
-- Frontend URL: `https://<cloudfront-id>.cloudfront.net`
-- Backend URL: `http://<ec2-public-ip>` (or HTTPS if you add certbot)
-- API Docs: `http://<ec2-public-ip>/docs`
+Do not copy credentials, private keys, `.env` files, or real user data into Git, build artifacts, screenshots, or the teammate's AWS account. The teammate should use their own account credentials and grant collaborators scoped access.
