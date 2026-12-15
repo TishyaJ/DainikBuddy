@@ -16,6 +16,9 @@ AI-powered wellness, finance, and productivity companion for students. Track moo
 | **Database** | MongoDB Atlas (cloud) or local MongoDB |
 | **AI Engine** | Multi-provider LLM (OpenAI GPT-5.2, Anthropic Claude Sonnet 4.5, Google Gemini 3 Flash, Groq Llama 3.3 70B) with automatic fallback, safety filtering, and response caching |
 | **PWA** | Workbox service worker, IndexedDB offline sync, Web Push |
+| **AWS** | Amazon EC2 (`t3.micro`, Sydney) running FastAPI behind Nginx and systemd; Amazon S3 hosted a backup frontend |
+
+> **Deployment status:** Refactoring is in the plan.
 
 ---
 
